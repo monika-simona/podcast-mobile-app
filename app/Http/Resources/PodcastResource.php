@@ -7,7 +7,6 @@ use Illuminate\Http\Resources\Json\JsonResource;
 
 class PodcastResource extends JsonResource
 {
-    
     public function toArray(Request $request): array
     {
         return [
@@ -16,9 +15,7 @@ class PodcastResource extends JsonResource
             'description' => $this->description,
             'author' => $this->user?->name ?? 'Nepoznat',
             'user_id' => $this->user_id,
-            'cover_image_url' => $this->cover_image
-                ? asset('storage/' . $this->cover_image)
-                : asset('images/default-cover.png'),
+            'cover_image_url' => $this->cover_image_url, // koristi accessor iz modela
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
         ];
