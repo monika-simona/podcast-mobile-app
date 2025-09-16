@@ -13,9 +13,12 @@ class PodcastResource extends JsonResource
             'id' => $this->id,
             'title' => $this->title,
             'description' => $this->description,
-            'author' => $this->user?->name ?? 'Nepoznat',
+            'author' => [
+                'id' => $this->user?->id,
+                'name' => $this->user?->name ?? 'Nepoznat',
+            ],
             'user_id' => $this->user_id,
-            'cover_image_url' => $this->cover_image_url, // koristi accessor iz modela
+            'cover_image_url' => $this->cover_image_url,
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
         ];
