@@ -23,8 +23,5 @@ class Episode extends Model
         : null;
     }
 
-    public function tags()
-    {
-        return $this->belongsToMany(Tag::class, 'episode_tag');
-    }
+   
 }

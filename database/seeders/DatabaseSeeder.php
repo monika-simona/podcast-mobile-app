@@ -12,11 +12,8 @@ use App\Models\Episode;
 class DatabaseSeeder extends Seeder
 {
     public function run(): void
-    {
-        //KREIRANJE 5 KORISNIKA PO ULOGAMA
-        User::factory()->count(2)->admin()->create();
-        User::factory()->count(3)->author()->create();
-        User::factory()->count(10)->user()->create();
+    {;
+        User::factory()->count(10)->create();
 
         // KREIRANJE PODKASTA ZA AUTORE
         Podcast::factory()->count(20)->create();
@@ -27,12 +24,6 @@ class DatabaseSeeder extends Seeder
                 'podcast_id' => $podcast->id,
             ]);
         });
-        
-        //za tagove i pivot tabelu
-        $this->call([
-            TagSeeder::class,
-            EpisodeTagSeeder::class,
-        ]);
         
         
     }

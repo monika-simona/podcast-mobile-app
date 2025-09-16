@@ -38,10 +38,7 @@ class PodcastController extends Controller
 
     public function store(Request $request)
     {
-        if (auth()->user()->role !== 'author' && auth()->user()->role !== 'admin') {
-            return response()->json(['error' => 'Unauthorized'], 403);
-        }
-
+       
         $validated = $request->validate([
             'title' => 'required|string|max:255',
             'description' => 'nullable|string',
@@ -110,10 +107,6 @@ class PodcastController extends Controller
     {
         $podcast = Podcast::findOrFail($id);
 
-        if (auth()->user()->role !== 'admin' && auth()->id() !== $podcast->user_id) {
-            return response()->json(['error' => 'Unauthorized'], 403);
-        }
-
         $podcast->delete();
 
         Cache::forget('podcast_show_' . $id);
@@ -146,32 +139,5 @@ class PodcastController extends Controller
         return PodcastResource::collection($podcasts);
     }
 
-    public function topPodcasts()
-    {
-        $podcasts = DB::table('podcasts')
-            ->join('episodes', 'episodes.podcast_id', '=', 'podcasts.id')
-            ->select(
-                'podcasts.id',
-                'podcasts.title',
-                'podcasts.cover_image',
-                DB::raw('SUM(episodes.play_count) as total_plays')
-            )
-            ->groupBy('podcasts.id', 'podcasts.title', 'podcasts.cover_image')
-            ->orderByDesc('total_plays')
-            ->limit(10)
-            ->get();
-
-        $podcasts->transform(function ($podcast) {
-            return [
-                'id' => $podcast->id,
-                'title' => $podcast->title,
-                'cover_image_url' => $podcast->cover_image
-                    ? asset('storage/' . $podcast->cover_image)
-                    : asset('images/default-cover.png'),
-                'total_plays' => $podcast->total_plays,
-            ];
-        });
-
-        return response()->json($podcasts);
-    }
+    
 }

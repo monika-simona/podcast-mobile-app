@@ -16,16 +16,10 @@ class EpisodeController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Episode::with(['podcast.user', 'tags']);
+        $query = Episode::with(['podcast.user']);
 
         if ($request->filled('title')) {
             $query->where('title', 'like', '%' . $request->title . '%');
-        }
-
-        if ($request->filled('tag_id')) {
-            $query->whereHas('tags', function ($q) use ($request) {
-                $q->where('tags.id', $request->tag_id);
-            });
         }
 
         $sortBy = $request->get('sort_by', 'created_at');
@@ -48,11 +42,6 @@ class EpisodeController extends Controller
             'audio' => 'required|mimes:mp3,wav|max:40960'
         ]);
 
-        $podcast = Podcast::findOrFail($validated['podcast_id']);
-        if (auth()->user()->role !== 'admin' && auth()->id() !== $podcast->user_id) {
-            return response()->json(['error' => 'Unauthorized'], 403);
-        }
-
         $path = $request->file('audio')->store('podcasts', 'public');
 
         $getID3 = new getID3;
@@ -72,14 +61,14 @@ class EpisodeController extends Controller
 
         Cache::forget('episodes_' . md5('podcast_id=' . $validated['podcast_id']));
 
-        return new EpisodeResource($episode->load(['podcast.user', 'tags']));
+        return new EpisodeResource($episode->load(['podcast.user']));
     }
 
     public function show($id)
     {
         $cacheKey = 'episode_' . $id;
         $episode = Cache::remember($cacheKey, 60, function () use ($id) {
-            return Episode::with(['podcast.user', 'tags'])->findOrFail($id);
+            return Episode::with(['podcast.user'])->findOrFail($id);
         });
 
         return new EpisodeResource($episode);
@@ -88,10 +77,6 @@ class EpisodeController extends Controller
     public function update(Request $request, $id)
     {
         $episode = Episode::findOrFail($id);
-
-        if (auth()->user()->role !== 'admin' && auth()->id() !== $episode->podcast->user_id) {
-            return response()->json(['error' => 'Unauthorized'], 403);
-        }
 
         $validated = $request->validate([
             'title' => 'sometimes|required|string|max:255',
@@ -119,16 +104,12 @@ class EpisodeController extends Controller
         Cache::forget('episode_' . $id);
         Cache::forget('episodes_' . md5('podcast_id=' . $episode->podcast_id));
 
-        return new EpisodeResource($episode->load(['podcast.user', 'tags']));
+        return new EpisodeResource($episode->load(['podcast.user']));
     }
 
     public function destroy($id)
     {
         $episode = Episode::findOrFail($id);
-
-        if (auth()->user()->role !== 'admin' && auth()->id() !== $episode->podcast->user_id) {
-            return response()->json(['error' => 'Unauthorized'], 403);
-        }
 
         if ($episode->audio_path && \Storage::disk('public')->exists($episode->audio_path)) {
             \Storage::disk('public')->delete($episode->audio_path);
@@ -146,11 +127,7 @@ class EpisodeController extends Controller
     {
         $episode = Episode::findOrFail($id);
 
-        if (!auth()->check()) {
-            return response()->json(['error' => 'Unauthorized'], 401);
-        }
-
-        $episode->increment('play_count');
+    
 
         $filePath = storage_path('app/public/' . $episode->audio_path);
         if (!file_exists($filePath)) {
@@ -174,26 +151,5 @@ class EpisodeController extends Controller
         ]);
     }
 
-    public function episodesByMonth()
-    {
-        $data = Episode::select(
-            DB::raw("DATE_FORMAT(release_date, '%Y-%m') as month"),
-            DB::raw('COUNT(*) as total')
-        )
-            ->groupBy('month')
-            ->orderBy('month')
-            ->get();
 
-        return response()->json($data);
-    }
-
-    public function topEpisodes($limit = 10)
-    {
-        $episodes = Episode::with('podcast.user')
-            ->orderByDesc('play_count')
-            ->take($limit)
-            ->get();
-
-        return EpisodeResource::collection($episodes);
-    }
 }

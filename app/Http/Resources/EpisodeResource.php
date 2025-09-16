@@ -15,9 +15,7 @@ class EpisodeResource extends JsonResource
             'duration'     => $this->duration,
             'release_date' => $this->release_date,
             'audio_url'    => $this->audio_url,
-            'play_count'   => $this->play_count,
             'podcast'      => new PodcastResource($this->whenLoaded('podcast')),
-            'tags'         => TagResource::collection($this->whenLoaded('tags')),
             'created_at'   => $this->created_at,
         ];
     }

@@ -18,7 +18,6 @@ class PodcastResource extends JsonResource
                 'name' => $this->user?->name ?? 'Nepoznat',
             ],
             'user_id' => $this->user_id,
-            'cover_image_url' => $this->cover_image_url,
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
         ];

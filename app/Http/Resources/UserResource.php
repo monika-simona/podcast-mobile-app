@@ -12,7 +12,6 @@ class UserResource extends JsonResource
             'id'    => $this->id,
             'name'  => $this->name,
             'email' => $this->email,
-            'role'  => $this->role,
             'podcasts' => PodcastResource::collection($this->whenLoaded('podcasts')),
             'created_at' => $this->created_at,
         ];
