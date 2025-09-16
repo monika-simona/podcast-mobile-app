@@ -38,26 +38,23 @@ class PodcastController extends Controller
 
     public function store(Request $request)
     {
+        \Log::info('Auth user:', [auth()->user()]);
        
         $validated = $request->validate([
             'title' => 'required|string|max:255',
             'description' => 'nullable|string',
-            'cover_image' => 'nullable|image|mimes:jpg,jpeg,png|max:2048'
         ]);
 
-        if ($request->hasFile('cover_image')) {
-            $path = $request->file('cover_image')->store('covers', 'public');
-            $validated['cover_image'] = $path;
-        }
 
         $podcast = Podcast::create([
             'title' => $validated['title'],
             'description' => $validated['description'] ?? null,
-            'cover_image' => $validated['cover_image'] ?? null,
             'user_id' => auth()->id(),
         ]);
 
         Cache::flush();
+
+        \Log::info('Auth user:', [auth()->user()]);
 
         return new PodcastResource($podcast->load('user'));
     }
@@ -77,23 +74,10 @@ class PodcastController extends Controller
     {
         $podcast = Podcast::findOrFail($id);
 
-        if (auth()->user()->role !== 'admin' && auth()->id() !== $podcast->user_id) {
-            return response()->json(['error' => 'Unauthorized'], 403);
-        }
-
         $validated = $request->validate([
             'title' => 'sometimes|required|string|max:255',
             'description' => 'nullable|string',
-            'cover_image' => 'nullable|image|mimes:jpg,jpeg,png|max:2048'
         ]);
-
-        if ($request->hasFile('cover_image')) {
-            if ($podcast->cover_image && Storage::disk('public')->exists($podcast->cover_image)) {
-                Storage::disk('public')->delete($podcast->cover_image);
-            }
-            $path = $request->file('cover_image')->store('covers', 'public');
-            $validated['cover_image'] = $path;
-        }
 
         $podcast->update($validated);
 

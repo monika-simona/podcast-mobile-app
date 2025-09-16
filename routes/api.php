@@ -35,10 +35,10 @@ Route::get('podcasts/{id}/episodes', [PodcastController::class, 'episodes']);
 Route::middleware('auth:sanctum')->get('episodes/{id}/play', [EpisodeController::class, 'play']);
 
 // rute za autore - samo oni sa ulogom 'author' mogu da pristupe
-Route::middleware(['auth:sanctum'])->group(function () {
+Route::middleware('auth:sanctum')->group(function () {
     //Podkast
-    Route::post('podcasts', [PodcastController::class, 'store']);
     Route::get('my-podcasts', [PodcastController::class, 'myPodcasts']);
+    Route::post('podcasts', [PodcastController::class, 'store']);
     Route::put('podcasts/{id}', [PodcastController::class, 'update']);
     Route::delete('podcasts/{id}', [PodcastController::class, 'destroy']);
 

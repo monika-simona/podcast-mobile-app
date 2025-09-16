@@ -16,6 +16,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
             'auth:sanctum' => EnsureFrontendRequestsAreStateful::class,
+            
         ]);
         // Globalni middleware
         $middleware->append(Cors::class,
